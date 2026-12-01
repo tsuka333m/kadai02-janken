@@ -1,121 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="ja">
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width">
-    <script src="js/jquery-2.1.3.min.js"></script>
-    <!-- js フォルダが無い環境でも動くように CDN から読み込む予備 -->
-    <script>window.jQuery || document.write('<script src="https://code.jquery.com/jquery-2.1.3.min.js"><\/script>');</script>
-    <link rel="stylesheet" href="css/sample.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>じゃんけんRPG</title>
-    <style>
-        /* sample.css はおみくじと共用なので、じゃんけん用の見た目はここで上書きします */
-        body {
-            text-align: center;
-            font-size: 20px;
-            background: #fdf6e3;
-            color: #333;
-            font-family: "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
-        }
-        header h1 { margin: 12px 0 4px; }
-
-        main { padding: 8px 16px 16px; border-bottom: none; }
-
-        /* ===== 出現順 ===== */
-        .order { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 4px 0 8px; }
-        .order .arrow { color: #bbb; font-size: 18px; }
-        .chip {
-            background: #fff; border-radius: 12px; padding: 6px 10px; min-width: 76px;
-            font-size: 12px; box-shadow: 0 2px 4px rgba(0,0,0,.1); transition: all .3s;
-            border: 3px solid transparent;
-        }
-        .chip .face { display: block; font-size: 32px; line-height: 1.2; }
-        .chip.current { border-color: #ff9800; transform: scale(1.1); }
-        .chip.defeated { opacity: .35; }
-        .chip.defeated .face::after { content: '✖'; color: #e53935; font-size: 20px; margin-left: -8px; }
-
-        #battle_no { font-size: 16px; font-weight: bold; color: #ff9800; margin: 4px 0; }
-
-        /* ===== 敵情報 ===== */
-        .enemy-info { background: #fff; border-radius: 12px; display: inline-block; padding: 6px 16px; font-size: 14px; box-shadow: 0 2px 4px rgba(0,0,0,.1); }
-        #enemy_name { font-size: 18px; font-weight: bold; }
-        .rate { margin: 0 6px; }
-        .rate.fav { color: #e53935; font-weight: bold; }
-
-        /* ===== 対戦エリア ===== */
-        .arena { display: flex; justify-content: center; align-items: center; gap: 24px; margin: 8px 0; }
-        .hand-box { font-size: 14px; }
-        .hand-box .hand { font-size: 72px; line-height: 1.2; display: block; }
-        .vs { font-size: 24px; font-weight: bold; color: #999; }
-
-        #pc_comment { min-height: 1.5em; font-size: 16px; color: #666; margin: 4px 0; }
-        #judgment { font-size: 34px; font-weight: bold; min-height: 1.4em; margin: 4px 0; }
-        .win  { color: #e53935; }
-        .lose { color: #1e88e5; }
-        .draw { color: #8e24aa; }
-
-        /* ===== 手のボタン（sample.css の ul/li を上書き） ===== */
-        .stock-label { font-size: 14px; color: #666; margin-top: 8px; }
-        ul.hands { display: flex; justify-content: center; gap: 12px; border: none; padding: 0; margin: 8px 0 16px; }
-        ul.hands li {
-            display: block; border: none; border-radius: 16px; background: #fff;
-            width: 96px; padding: 8px 0; font-size: 16px; position: relative; cursor: pointer;
-            box-shadow: 0 4px 0 #ccc; transition: transform .1s;
-        }
-        ul.hands li span { display: block; font-size: 48px; }
-        ul.hands li .count {
-            position: absolute; top: -8px; right: -8px; font-size: 14px; font-weight: bold;
-            background: #ff9800; color: #fff; border-radius: 12px; padding: 2px 8px;
-        }
-        ul.hands li:hover { background: #ffe082; color: #333; transform: translateY(-3px); }
-        ul.hands li:active { transform: translateY(2px); box-shadow: 0 2px 0 #ccc; }
-        ul.hands.disabled li { opacity: .5; pointer-events: none; }
-        ul.hands li.empty { opacity: .3; pointer-events: none; filter: grayscale(1); }
-        ul.hands li.empty .count { background: #999; }
-
-        /* ===== オーバーレイ（開始画面・終了画面） ===== */
-        .overlay {
-            position: fixed; inset: 0; background: rgba(0,0,0,.55);
-            display: none; align-items: center; justify-content: center; z-index: 10;
-        }
-        .overlay.show { display: flex; }
-        .panel { background: #fffdf5; border-radius: 20px; padding: 24px 28px; max-width: 420px; width: 90%; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
-        .panel h2 { margin: 0 0 8px; font-size: 32px; }
-        .panel p { height: auto; border: none; margin: 8px 0; font-size: 15px; }
-        .panel .rule { font-size: 13px; color: #666; text-align: left; line-height: 1.7; }
-        .intro-list { list-style: none; padding: 0; margin: 8px 0; border: none; }
-        .intro-list li { display: flex; align-items: center; gap: 10px; text-align: left; font-size: 14px; padding: 6px 0; border: none; border-bottom: 1px dashed #ddd; }
-        .intro-list li .face { font-size: 30px; }
-        .btn {
-            border: none; border-radius: 12px; background: #ff9800; color: #fff; font-size: 18px; font-weight: bold;
-            padding: 10px 28px; margin-top: 12px; cursor: pointer; box-shadow: 0 4px 0 #c66900; font-family: inherit;
-        }
-        .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #c66900; }
-        #end_title.clear { color: #e53935; }
-        #end_title.over { color: #455a64; }
-
-        /* ===== 演出アニメーション ===== */
-        .shake { animation: shake .4s; }
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-10px); }
-            75% { transform: translateX(10px); }
-        }
-        .pop { animation: pop .4s; }
-        @keyframes pop {
-            0% { transform: scale(.3); }
-            70% { transform: scale(1.3); }
-            100% { transform: scale(1); }
-        }
-        .confetti {
-            position: fixed; top: -40px; font-size: 28px; pointer-events: none; z-index: 20;
-            animation: fall linear forwards;
-        }
-        @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
-
-        footer { font-size: 12px; color: #999; padding: 8px; border: none; background: none; }
-    </style>
 </head>
 
 <body>
@@ -127,7 +16,7 @@
     <main>
         <!-- 出現順 -->
         <div class="order" id="order"></div>
-        <div id="battle_no">バトル 1/3</div>
+        <div id="battle_no">バトル 1/5</div>
 
         <!-- 敵情報 -->
         <div class="enemy-info">
@@ -144,13 +33,13 @@
         <div id="pc_comment"></div>
         <div id="judgment">手を選んでね</div>
 
-        <!-- 手のボタン（右上の数字が残り回数） -->
+        <!-- 手のボタン（右上の数字が残り回数）。data-hand は 0:グー 1:チョキ 2:パー -->
         <div class="stock-label">のこりの手札 <b id="stock_total">9</b> 回</div>
-        <ul class="hands">
-            <li id="gu_btn"><b class="count" id="count_0">3</b><span>✊</span>グー</li>
-            <li id="cho_btn"><b class="count" id="count_1">3</b><span>✌️</span>チョキ</li>
-            <li id="par_btn"><b class="count" id="count_2">3</b><span>✋</span>パー</li>
-        </ul>
+        <div class="hands" id="hands">
+            <button type="button" data-hand="0"><b class="count">3</b><span>✊</span>グー</button>
+            <button type="button" data-hand="1"><b class="count">3</b><span>✌️</span>チョキ</button>
+            <button type="button" data-hand="2"><b class="count">3</b><span>✋</span>パー</button>
+        </div>
     </main>
 
     <footer>キーボードの 1 / 2 / 3 でも出せるよ</footer>
@@ -161,7 +50,7 @@
             <h2>⚔️ 出現順が決まった！</h2>
             <ul class="intro-list" id="intro_list"></ul>
             <p class="rule" id="rule_text"></p>
-            <button class="btn" id="start_btn">バトル開始（Enter）</button>
+            <button type="button" class="btn" id="start_btn">バトル開始（Enter）</button>
         </div>
     </div>
 
@@ -171,336 +60,11 @@
             <h2 id="end_title">GAME OVER</h2>
             <p id="end_message"></p>
             <p id="end_summary"></p>
-            <button class="btn" id="retry_btn">もう一度（Enter）</button>
+            <button type="button" class="btn" id="retry_btn">もう一度（Enter）</button>
         </div>
     </div>
 
-    <script>
-    // ===== 設定値（ここを変えると難易度が変わります） =====
-    var CONFIG = {
-        handCount: 3,       // 各手の初期回数（易しく:4 / 難しく:2）
-        favoriteRate: 0.6,  // 得意な手の確率（易しく:0.8 / 難しく:0.45）
-        nextDelay: 1500     // 勝ってから次の敵が出るまでの時間（ミリ秒）
-    };
-
-    // ===== データ =====
-    // 0:グー 1:チョキ 2:パー
-    var HANDS = [
-        { name: 'グー',   emoji: '✊' },
-        { name: 'チョキ', emoji: '✌️' },
-        { name: 'パー',   emoji: '✋' }
-    ];
-
-    // 敵データ。fav が得意な手。セリフの win/lose/draw は「あなたから見た結果」
-    var ENEMIES = [
-        {
-            name: 'グー使い ガンテツ', emoji: '🗿', fav: 0,
-            appear: 'オレの拳は岩より硬いぞ！',
-            win:  ['オレの拳が…砕けた…！', 'まさか紙に包まれるとは…'],
-            lose: ['ゴツン！とな。', '拳こそ最強だ！'],
-            draw: ['むっ、力比べか！', 'もう一発いくぞ！']
-        },
-        {
-            name: 'チョキ使い キリコ', emoji: '🦀', fav: 1,
-            appear: 'チョキチョキ…切り刻んであげる',
-            win:  ['ハサミが…欠けちゃった…', 'ちょっと切れ味が足りなかったわ'],
-            lose: ['チョッキン♪', 'あなたの作戦、切り裂いたわ'],
-            draw: ['あら、気が合うわね', 'まだまだ切るわよ！']
-        },
-        {
-            name: 'パー使い ヒラリ', emoji: '🐙', fav: 2,
-            appear: 'ふわり、ひらり。包んであげよう',
-            win:  ['ボクの手が…切られた…！', 'ひらりとかわせなかった…'],
-            lose: ['ふわっと包んで、おしまい', 'ひらり〜ん♪'],
-            draw: ['ひらひら、互角だね', 'もう一度、ひらり！']
-        }
-    ];
-
-    var state = {
-        order: [],     // 出現順（ENEMIES を並べ替えたもの）
-        index: 0,      // 今戦っている敵の番号
-        stock: [],     // 手札の残り回数 [グー, チョキ, パー]
-        isAiko: false, // あいこが続いているか
-        playing: false,// 演出中は操作できないようにする
-        screen: 'start'// 'start' / 'battle' / 'end'
-    };
-
-    // ===== 関数 =====
-
-    // 配列からランダムに1つ選ぶ
-    function pick(arr) {
-        return arr[Math.floor(Math.random() * arr.length)];
-    }
-
-    // 配列をシャッフルした新しい配列を返す（フィッシャー–イェーツ法）
-    function shuffled(arr) {
-        var a = arr.slice();
-        for (var i = a.length - 1; i > 0; i--) {
-            var j = Math.floor(Math.random() * (i + 1));
-            var t = a[i]; a[i] = a[j]; a[j] = t;
-        }
-        return a;
-    }
-
-    // 敵が各手を出す確率 [グー, チョキ, パー]。得意な手以外は残りを均等に割る
-    function rates(enemy) {
-        var other = (1 - CONFIG.favoriteRate) / 2;
-        return [0, 1, 2].map(function (h) { return h === enemy.fav ? CONFIG.favoriteRate : other; });
-    }
-
-    // 確率表示用の HTML（例：✊60% ✌️20% ✋20%）
-    function ratesHtml(enemy) {
-        return rates(enemy).map(function (p, h) {
-            var cls = h === enemy.fav ? 'rate fav' : 'rate';
-            return '<span class="' + cls + '">' + HANDS[h].emoji + Math.round(p * 100) + '%</span>';
-        }).join('');
-    }
-
-    function currentEnemy() {
-        return state.order[state.index];
-    }
-
-    function totalStock() {
-        return state.stock[0] + state.stock[1] + state.stock[2];
-    }
-
-    // 敵の手を確率に従って決める
-    function decidePcHand(enemy) {
-        var p = rates(enemy);
-        var r = Math.random();
-        var acc = 0;
-        for (var h = 0; h < 3; h++) {
-            acc += p[h];
-            if (r < acc) return h;
-        }
-        return 2; // 小数の誤差対策
-    }
-
-    // 勝敗判定 'win' / 'lose' / 'draw'
-    function judge(me, pc) {
-        var r = (me - pc + 3) % 3;
-        if (r === 0) return 'draw';
-        if (r === 2) return 'win';
-        return 'lose';
-    }
-
-    // 勝った時の紙吹雪
-    function confetti(amount) {
-        var items = ['🎉', '🎊', '⭐', '✨', '🏆'];
-        for (var i = 0; i < amount; i++) {
-            var $c = $('<div class="confetti">').text(pick(items)).css({
-                left: Math.random() * 100 + 'vw',
-                animationDuration: (1.5 + Math.random() * 1.5) + 's',
-                animationDelay: Math.random() * 0.5 + 's'
-            });
-            $('body').append($c);
-            setTimeout(function (el) { el.remove(); }, 3500, $c);
-        }
-    }
-
-    // アニメーションのクラスを付け直して再生する
-    function replay($el, cls) {
-        $el.removeClass(cls);
-        void $el[0].offsetWidth; // 再描画させてアニメーションをリセット
-        $el.addClass(cls);
-    }
-
-    // ----- 画面の更新 -----
-
-    // 出現順（現在の敵を強調、撃破済みは薄く）
-    function renderOrder() {
-        var html = state.order.map(function (e, i) {
-            var cls = 'chip';
-            if (i < state.index) cls += ' defeated';
-            else if (i === state.index && state.screen !== 'start') cls += ' current';
-            return '<div class="' + cls + '"><span class="face">' + e.emoji + '</span>' +
-                   e.name.split(' ')[0] + '</div>';
-        }).join('<span class="arrow">▶</span>');
-        $('#order').html(html);
-        var no = Math.min(state.index + 1, state.order.length);
-        $('#battle_no').text('バトル ' + no + '/' + state.order.length);
-    }
-
-    // 敵の名前と確率
-    function renderEnemy() {
-        var e = currentEnemy();
-        $('#enemy_name').text(e.emoji + ' ' + e.name);
-        $('#enemy_rates').html(ratesHtml(e));
-        $('#enemy_label').text(e.name.split(' ')[1]);
-    }
-
-    // 手札の残り回数とボタンの有効・無効
-    function renderStock() {
-        for (var h = 0; h < 3; h++) {
-            $('#count_' + h).text(state.stock[h]);
-            $('ul.hands li').eq(h).toggleClass('empty', state.stock[h] <= 0);
-        }
-        $('#stock_total').text(totalStock());
-    }
-
-    function lockHands(lock) {
-        $('ul.hands').toggleClass('disabled', lock);
-    }
-
-    // ----- ゲームの進行 -----
-
-    // ゲーム開始：出現順を決めて開始画面に表示する
-    function newGame() {
-        state.order = shuffled(ENEMIES);
-        state.index = 0;
-        state.stock = [CONFIG.handCount, CONFIG.handCount, CONFIG.handCount];
-        state.isAiko = false;
-        state.playing = false;
-        state.screen = 'start';
-
-        $('#intro_list').html(state.order.map(function (e, i) {
-            return '<li><span class="face">' + e.emoji + '</span><div><b>' + (i + 1) + '体目：' + e.name +
-                   '</b><br>' + ratesHtml(e) + '</div></li>';
-        }).join(''));
-        $('#rule_text').html(
-            '・手札は 3 バトル共通で各 ' + CONFIG.handCount + ' 回。回復はしない<br>' +
-            '・勝てば次の敵へ。あいこは手札を使って再勝負<br>' +
-            '・1度でも負けるか、手札が尽きたら GAME OVER');
-
-        renderOrder();
-        renderEnemy();
-        renderStock();
-        $('#my_hand, #pc_hands').text('❔');
-        $('#judgment').removeClass('win lose draw').text('手を選んでね');
-        $('#pc_comment').text('');
-        lockHands(true);
-        $('#end_screen').removeClass('show');
-        $('#start_screen').addClass('show');
-    }
-
-    // 開始画面を閉じて1体目とのバトルへ
-    function startBattle() {
-        $('#start_screen').removeClass('show');
-        state.screen = 'battle';
-        enterEnemy();
-    }
-
-    // 敵の登場
-    function enterEnemy() {
-        var e = currentEnemy();
-        state.isAiko = false;
-        renderOrder();
-        renderEnemy();
-        $('#my_hand').text('❔');
-        $('#pc_hands').text(e.emoji);
-        replay($('#pc_hands'), 'pop');
-        $('#judgment').removeClass('win lose draw').text((state.index + 1) + '体目があらわれた！');
-        $('#pc_comment').text('「' + e.appear + '」');
-        state.playing = false;
-        lockHands(false);
-    }
-
-    // メインの処理：じゃんけんする
-    function play(me) {
-        if (state.screen !== 'battle' || state.playing) return;
-        if (state.stock[me] <= 0) return; // 残り0の手は出せない
-        state.playing = true;
-        lockHands(true);
-
-        state.stock[me]--;
-        renderStock();
-
-        $('#my_hand').text(HANDS[me].emoji);
-        $('#judgment').removeClass('win lose draw');
-        $('#pc_comment').text('');
-
-        // 「じゃん」「けん」「ぽん！」の掛け声＋敵の手をシャッフル
-        var calls = state.isAiko ? ['あい', 'こで', 'しょ！'] : ['じゃん', 'けん', 'ぽん！'];
-        var step = 0;
-        var shuffle = setInterval(function () {
-            $('#pc_hands').text(pick(HANDS).emoji);
-        }, 80);
-
-        var timer = setInterval(function () {
-            $('#judgment').text(calls[step]);
-            replay($('#judgment'), 'pop');
-            step++;
-            if (step < calls.length) return;
-
-            // ぽん！のタイミングで結果を出す
-            clearInterval(timer);
-            clearInterval(shuffle);
-            showResult(me, decidePcHand(currentEnemy()));
-        }, 350);
-    }
-
-    // 結果を表示して、次の進行を決める
-    function showResult(me, pc) {
-        var e = currentEnemy();
-        var result = judge(me, pc);
-        $('#pc_hands').text(HANDS[pc].emoji);
-        replay($('#pc_hands'), 'pop');
-
-        var labels = { win: '撃破！🎉', lose: 'やられた…😢', draw: 'あいこ！もう一回！' };
-        $('#judgment').text(labels[result]).addClass(result);
-        $('#pc_comment').text(e.emoji + '「' + pick(e[result]) + '」');
-
-        if (result === 'win') {
-            confetti(25);
-            state.index++;
-            renderOrder();
-            if (state.index >= state.order.length) {
-                // 最後の敵に勝てば、手札が0でもクリア
-                setTimeout(function () { endGame(true, '3体すべての敵を倒した！'); }, CONFIG.nextDelay);
-            } else if (totalStock() === 0) {
-                setTimeout(function () { endGame(false, '手札が尽きてしまった…'); }, CONFIG.nextDelay);
-            } else {
-                setTimeout(enterEnemy, CONFIG.nextDelay);
-            }
-        } else if (result === 'lose') {
-            replay($('#my_hand'), 'shake');
-            setTimeout(function () { endGame(false, e.name + ' に負けてしまった…'); }, CONFIG.nextDelay);
-        } else {
-            state.isAiko = true;
-            if (totalStock() === 0) {
-                setTimeout(function () { endGame(false, 'あいこのまま手札が尽きてしまった…'); }, CONFIG.nextDelay);
-            } else {
-                state.playing = false;
-                lockHands(false);
-            }
-        }
-    }
-
-    // 終了画面
-    function endGame(clear, message) {
-        state.screen = 'end';
-        lockHands(true);
-        $('#end_title').text(clear ? '🏆 全勝クリア！' : 'GAME OVER')
-            .removeClass('clear over').addClass(clear ? 'clear' : 'over');
-        $('#end_message').text(message);
-        $('#end_summary').html(
-            '撃破数：' + state.index + ' / ' + state.order.length + '<br>' +
-            '残り手札：✊' + state.stock[0] + '　✌️' + state.stock[1] + '　✋' + state.stock[2]);
-        $('#end_screen').addClass('show');
-        if (clear) confetti(60);
-    }
-
-    // ===== イベント =====
-    $('#gu_btn').on('click',  function () { play(0); });
-    $('#cho_btn').on('click', function () { play(1); });
-    $('#par_btn').on('click', function () { play(2); });
-    $('#start_btn').on('click', startBattle);
-    $('#retry_btn').on('click', newGame);
-
-    // キーボード 1/2/3 で手を出す。Enter で開始・もう一度
-    $(document).on('keydown', function (e) {
-        var keys = { '1': 0, '2': 1, '3': 2 };
-        if (e.key in keys) {
-            play(keys[e.key]);
-        } else if (e.key === 'Enter') {
-            e.preventDefault(); // ボタンにフォーカスがある時の二重実行を防ぐ
-            if (state.screen === 'start') startBattle();
-            else if (state.screen === 'end') newGame();
-        }
-    });
-
-    newGame();
-    </script>
+    <script type="module" src="/src/main.ts"></script>
 </body>
 
 </html>

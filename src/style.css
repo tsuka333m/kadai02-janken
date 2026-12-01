@@ -1,0 +1,110 @@
+/* ===== 全体 ===== */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    text-align: center;
+    font-size: 20px;
+    background: #fdf6e3;
+    color: #333;
+    font-family: "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+}
+header h1 { margin: 12px 0 4px; }
+
+main { padding: 8px 16px 16px; }
+
+button { font-family: inherit; color: inherit; }
+
+/* ===== 出現順 ===== */
+.order { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px; margin: 8px 0; }
+.order .arrow { color: #bbb; font-size: 12px; }
+.chip {
+    background: #fff; border-radius: 12px; padding: 4px 6px; min-width: 64px;
+    font-size: 11px; box-shadow: 0 2px 4px rgba(0,0,0,.1); transition: all .3s;
+    border: 3px solid transparent;
+}
+.chip .face { display: block; font-size: 28px; line-height: 1.2; }
+.chip.current { border-color: #ff9800; transform: scale(1.1); }
+.chip.defeated { opacity: .35; }
+.chip.defeated .face::after { content: '✖'; color: #e53935; font-size: 20px; margin-left: -8px; }
+
+#battle_no { font-size: 16px; font-weight: bold; color: #ff9800; margin: 4px 0; }
+
+/* ===== 敵情報 ===== */
+.enemy-info { background: #fff; border-radius: 12px; display: inline-block; padding: 6px 16px; font-size: 14px; box-shadow: 0 2px 4px rgba(0,0,0,.1); }
+#enemy_name { font-size: 18px; font-weight: bold; }
+.rate { margin: 0 6px; }
+.rate.fav { color: #e53935; font-weight: bold; }
+
+/* ===== 対戦エリア ===== */
+.arena { display: flex; justify-content: center; align-items: center; gap: 24px; margin: 8px 0; }
+.hand-box { font-size: 14px; }
+.hand-box .hand { font-size: 72px; line-height: 1.2; display: block; }
+.vs { font-size: 24px; font-weight: bold; color: #999; }
+
+#pc_comment { min-height: 1.5em; font-size: 16px; color: #666; margin: 4px 0; }
+#judgment { font-size: 34px; font-weight: bold; min-height: 1.4em; margin: 4px 0; }
+.win  { color: #e53935; }
+.lose { color: #1e88e5; }
+.draw { color: #8e24aa; }
+
+/* ===== 手のボタン ===== */
+.stock-label { font-size: 14px; color: #666; margin-top: 8px; }
+.hands { display: flex; justify-content: center; gap: 12px; margin: 8px 0 16px; }
+.hands button {
+    display: block; border: none; border-radius: 16px; background: #fff;
+    width: 96px; padding: 8px 0; font-size: 16px; position: relative; cursor: pointer;
+    box-shadow: 0 4px 0 #ccc; transition: transform .1s;
+}
+.hands button span { display: block; font-size: 48px; }
+.hands button .count {
+    position: absolute; top: -8px; right: -8px; font-size: 14px; font-weight: bold;
+    background: #ff9800; color: #fff; border-radius: 12px; padding: 2px 8px;
+}
+.hands button:hover { background: #ffe082; transform: translateY(-3px); }
+.hands button:active { transform: translateY(2px); box-shadow: 0 2px 0 #ccc; }
+.hands.disabled button { opacity: .5; pointer-events: none; }
+.hands button.empty { opacity: .3; pointer-events: none; filter: grayscale(1); }
+.hands button.empty .count { background: #999; }
+
+/* ===== オーバーレイ（開始画面・終了画面） ===== */
+.overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.55);
+    display: none; align-items: center; justify-content: center; z-index: 10;
+}
+.overlay.show { display: flex; }
+.panel { background: #fffdf5; border-radius: 20px; padding: 24px 28px; max-width: 420px; width: 90%; max-height: 92vh; overflow-y: auto; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+.panel h2 { margin: 0 0 8px; font-size: 32px; }
+.panel p { margin: 8px 0; font-size: 15px; }
+.panel .rule { font-size: 13px; color: #666; text-align: left; line-height: 1.7; }
+.intro-list { list-style: none; padding: 0; margin: 8px 0; }
+.intro-list li { display: flex; align-items: center; gap: 10px; text-align: left; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed #ddd; }
+.intro-list li .face { font-size: 30px; }
+.btn {
+    border: none; border-radius: 12px; background: #ff9800; color: #fff; font-size: 18px; font-weight: bold;
+    padding: 10px 28px; margin-top: 12px; cursor: pointer; box-shadow: 0 4px 0 #c66900;
+}
+.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #c66900; }
+#end_title.clear { color: #e53935; }
+#end_title.over { color: #455a64; }
+
+/* ===== 演出アニメーション ===== */
+.shake { animation: shake .4s; }
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+}
+.pop { animation: pop .4s; }
+@keyframes pop {
+    0% { transform: scale(.3); }
+    70% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+}
+.confetti {
+    position: fixed; top: -40px; font-size: 28px; pointer-events: none; z-index: 20;
+    animation: fall linear forwards;
+}
+@keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+footer { font-size: 12px; color: #999; padding: 8px; }

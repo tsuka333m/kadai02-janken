@@ -1,3 +1,8 @@
 /blackjack.html
 /janken_02_tpl.html
 /janken_tpl.html
+
+# Vite / Node
+node_modules/
+dist/
+*.local
