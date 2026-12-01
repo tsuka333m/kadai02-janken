@@ -5,7 +5,7 @@
 -運に任せるのではなく、先を読んで手札を配分する「作戦ゲーム」にしました。
 -特に重要な要素として、stateで状態管理をして、判断、表示、進行に分けて関数化、勝敗や手札切れを条件分岐、乱数と確率の処理を確率つきで決める
 ## ③アプリのデプロイURL
-https://github.com/tsuka333m/kadai02-janken/new/
+[https://github.com/tsuka333m/kadai02-janken/new/](https://tsuka333m.github.io/kadai02-janken/)
 ## ④アプリのログイン用IDまたはPassword（ある場合）
 なし
 ## ⑤工夫した点・こだわった点
