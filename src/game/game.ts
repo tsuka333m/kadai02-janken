@@ -5,6 +5,7 @@ import { CALLS, RESULT_LABELS } from '../data/hands';
 import type { Enemy, GameState, Hand, Screen } from '../types';
 import { confetti } from '../ui/effects';
 import * as ui from '../ui/render';
+import { playHandSound } from '../ui/sound';
 import { decideEnemyHand, judge, pick, shuffled, totalStock } from './logic';
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -67,6 +68,7 @@ export async function play(me: Hand): Promise<void> {
   if (state.stock[me] <= 0) return; // 残り0の手は出せない
   state.playing = true;
   ui.lockHands(true);
+  playHandSound(me);
 
   state.stock[me]--;
   ui.renderStock(state.stock);
